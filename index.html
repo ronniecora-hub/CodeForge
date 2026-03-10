@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8"/>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>CODEFORGE - Software Creator | Curitiba-PR</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+
+<style>
+
+:root{
+
+  --bg:#0d1f3c;--bg2:#0a1a30;--bg3:#111e35;
+
+  --dark:#0a1a2e;--dark2:#0d2236;
+
+  --green:#cc0000;--green2:#ff2222;--green3:#ff6666;
+
+  --white:#ffffff;--text:#ffffff;--text2:#ffffff;
+
+  --grid:rgba(0,120,200,0.08);--border:rgba(0,150,220,0.2);
+
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html{scroll-behavior:smooth;}
+
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;overflow-x:hidden;cursor:crosshair;}
+
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.7;}
+
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:50px 50px;}
+
+.particle{position:fixed;border-radius:50%;pointer-events:none;z-index:1;animation:floatUp linear infinite;opacity:0;}
+
+@keyframes floatUp{0%{transform:translateY(110vh) scale(0);opacity:0;}10%{opacity:.5;}88%{opacity:.15;}100%{transform:translateY(-10vh) scale(1.4);opacity:0;}}
+
+.tech-float{position:fixed;pointer-events:none;z-index:1;animation:techDrift ease-in-out infinite;}
+
+@keyframes techDrift{0%,100%{transform:translateY(0) rotate(0deg);}33%{transform:translateY(-24px) rotate(6deg);}66%{transform:translateY(11px) rotate(-3deg);}}
+
+.content{position:relative;z-index:2;}
+
+
+
+/* TICKER */
+
+.verse-ticker{position:fixed;top:0;left:0;width:100%;z-index:300;height:30px;background:rgba(10,26,46,0.97);border-bottom:1px solid rgba(180,0,0,0.3);display:flex;align-items:center;overflow:hidden;box-shadow:0 2px 16px rgba(180,0,0,0.1);}
+
+.verse-ticker::before{content:'✝';flex-shrink:0;font-size:13px;color:var(--green2);padding:0 14px;border-right:1px solid rgba(180,0,0,0.25);text-shadow:0 0 10px rgba(220,0,0,0.8);z-index:1;background:rgba(10,26,46,0.97);}
+
+.verse-ticker::after{content:'';position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(to right,transparent,rgba(10,26,46,0.97));z-index:2;pointer-events:none;}
+
+.ticker-track{display:flex;animation:tickerScroll 42s linear infinite;white-space:nowrap;gap:80px;}
+
+.ticker-track:hover{animation-play-state:paused;}
+
+.ticker-text{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;color:#ffffff;white-space:nowrap;flex-shrink:0;}
+
+.ticker-ref{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;color:rgba(255,180,180,0.8);margin-left:12px;}
+
+@keyframes tickerScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+
+
+/* NAV */
+
+nav{position:fixed;top:30px;width:100%;z-index:200;padding:0 40px;height:62px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,40,80,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);box-shadow:0 4px 24px rgba(0,120,200,0.15);}
+
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+
+.nav-logo-hex{width:36px;height:40px;}
+
+.nav-brand{font-family:'Orbitron',monospace;font-size:17px;font-weight:900;letter-spacing:1px;}
+
+.nb-code{color:#ffffff;text-shadow:0 1px 8px rgba(0,80,160,0.4);}
+
+.nb-forge{color:#ff2222;text-shadow:0 0 10px rgba(255,34,34,0.6);}
+
+.nav-links{display:flex;gap:26px;list-style:none;position:absolute;left:50%;transform:translateX(-50%);}
+
+.nav-links a{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;color:#ffffff;text-decoration:none;text-transform:uppercase;transition:all .2s;}
+
+.nav-links a:hover{color:var(--green);text-shadow:0 0 6px rgba(180,0,0,0.4);}
+
+.nav-cta{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;padding:8px 20px;border:1.5px solid rgba(255,255,255,0.5);color:#ffffff;background:transparent;text-decoration:none;text-transform:uppercase;cursor:pointer;transition:all .3s;flex-shrink:0;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+
+.nav-cta:hover{background:#ff2222;color:#fff;box-shadow:0 0 20px rgba(180,0,0,0.5);}
+
+
+
+/* HERO */
+
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 20px 80px;position:relative;background:radial-gradient(ellipse at 50% 30%,rgba(0,100,255,0.18) 0%,transparent 65%),radial-gradient(ellipse at 80% 80%,rgba(180,0,0,0.08) 0%,transparent 50%),linear-gradient(160deg,#0d1f3c 0%,#091628 60%,#0e1a30 100%);}
+
+#hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:110px;background:linear-gradient(to bottom,transparent,var(--bg));z-index:1;pointer-events:none;}
+
+.hero-hex{position:absolute;pointer-events:none;z-index:0;animation:techDrift ease-in-out infinite;}
+
+.hero-tag{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:6px;color:#ffffff;margin-bottom:22px;border:1px solid rgba(0,100,200,0.3);background:rgba(0,80,200,0.1);padding:5px 18px;display:inline-block;text-align:center;animation:fadeUp .8s ease both;}
+
+.hero-logo-wrap{margin-bottom:26px;animation:fadeUp .9s ease .1s both;filter:drop-shadow(0 6px 26px rgba(200,0,0,0.4));}
+
+.hero-title{font-family:'Orbitron',monospace;font-size:clamp(42px,9vw,100px);font-weight:900;line-height:1;letter-spacing:-2px;margin-bottom:14px;animation:fadeUp 1s ease .2s both;}
+
+.hero-title .wt{color:#ffffff;text-shadow:0 2px 20px rgba(0,60,140,0.7),0 0 50px rgba(0,80,180,0.4);}
+
+.hero-title .gt{color:#ff2222;text-shadow:0 0 30px rgba(255,34,34,0.9),0 0 70px rgba(200,0,0,0.4);animation:redPulse 3s ease-in-out infinite;}
+
+@keyframes redPulse{0%,100%{text-shadow:0 0 30px rgba(255,34,34,0.9),0 0 70px rgba(200,0,0,0.4);}50%{text-shadow:0 0 55px rgba(255,80,80,1),0 0 110px rgba(200,0,0,0.6);}}
+
+.hero-sub{font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.8vw,14px);letter-spacing:4px;color:#ffffff;margin-bottom:42px;animation:fadeUp 1s ease .3s both;}
+
+.hero-pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:46px;animation:fadeUp 1s ease .4s both;}
+
+.pill{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;padding:7px 15px;border:1px solid rgba(0,100,200,0.3);color:#ffffff;text-transform:uppercase;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);background:rgba(255,255,255,0.05);transition:all .3s;cursor:default;}
+
+.pill:hover{border-color:var(--green);color:var(--green);background:rgba(180,0,0,0.08);}
+
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeUp 1s ease .5s both;}
+
+.btn-primary{font-family:'Orbitron',monospace;font-size:12px;letter-spacing:3px;padding:14px 36px;background:var(--green);color:#fff;border:none;cursor:pointer;text-transform:uppercase;font-weight:700;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);transition:all .3s;text-decoration:none;display:inline-block;box-shadow:0 4px 22px rgba(180,0,0,0.4);}
+
+.btn-primary:hover{background:var(--green2);box-shadow:0 6px 34px rgba(220,0,0,0.6);transform:translateY(-2px);}
+
+.btn-ghost{font-family:'Orbitron',monospace;font-size:12px;letter-spacing:3px;padding:14px 36px;border:1.5px solid rgba(0,100,200,0.4);color:#ffffff;background:rgba(255,255,255,0.05);cursor:pointer;text-transform:uppercase;font-weight:700;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);transition:all .3s;text-decoration:none;display:inline-block;}
+
+.btn-ghost:hover{border-color:var(--green);color:var(--green);background:rgba(180,0,0,0.07);}
+
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;animation:fadeUp 1s ease .9s both;}
+
+.scroll-hint span{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:#ffffff;}
+
+.scroll-arrow{width:18px;height:18px;border-right:2px solid rgba(100,180,255,0.4);border-bottom:2px solid rgba(100,180,255,0.4);transform:rotate(45deg);animation:bounce 1.5s ease-in-out infinite;}
+
+@keyframes bounce{0%,100%{transform:rotate(45deg) translate(0,0);}50%{transform:rotate(45deg) translate(4px,4px);}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+
+
+/* STATS */
+
+.stats-bar{background:var(--dark);padding:54px 40px;display:flex;justify-content:center;gap:70px;flex-wrap:wrap;position:relative;overflow:hidden;border-top:1px solid rgba(180,0,0,0.2);}
+
+.stats-bar::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(180,0,0,0.08) 0%,transparent 70%);}
+
+.stat-item{text-align:center;position:relative;z-index:1;}
+
+.stat-num{font-family:'Orbitron',monospace;font-size:48px;font-weight:900;color:var(--green2);display:block;text-shadow:0 0 22px rgba(220,0,0,0.7);}
+
+.stat-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:4px;color:#ffffff;text-transform:uppercase;display:block;margin-top:6px;}
+
+.stat-div{width:1px;background:rgba(180,0,0,0.18);align-self:stretch;margin:8px 0;}
+
+
+
+/* SECTION */
+
+.section-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:6px;color:#ff4444;text-transform:uppercase;margin-bottom:10px;}
+
+.section-title{font-family:'Orbitron',monospace;font-size:clamp(22px,4vw,40px);font-weight:900;color:#ffffff;margin-bottom:14px;}
+
+.section-title span{color:var(--green);text-shadow:0 0 14px rgba(180,0,0,0.35);}
+
+#contact .section-title span{color:#ffffff;text-shadow:0 2px 16px rgba(200,220,255,0.5);}
+
+.section-line{width:60px;height:3px;margin-bottom:48px;background:linear-gradient(to right,var(--green),transparent);}
+
+.neon-line{height:1px;background:linear-gradient(to right,transparent,rgba(0,100,200,0.3),transparent);}
+
+
+
+/* SERVICES */
+
+#services{background:var(--bg3);}
+
+#services .inner{max-width:1200px;margin:0 auto;padding:100px 60px;}
+
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;}
+
+.service-card{background:rgba(255,255,255,0.04);border:1px solid rgba(0,100,200,0.2);padding:32px 28px;position:relative;overflow:hidden;transition:all .4s;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);backdrop-filter:blur(8px);}
+
+.service-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--green),transparent);opacity:0;transition:opacity .3s;}
+
+.service-card::after{content:'';position:absolute;top:0;left:0;width:3px;bottom:0;background:linear-gradient(to bottom,var(--green),transparent);opacity:0;transition:opacity .3s;}
+
+.service-card:hover{border-color:rgba(180,0,0,0.3);background:rgba(255,255,255,0.08);transform:translateY(-5px);box-shadow:0 16px 48px rgba(0,80,200,0.2);}
+
+.service-card:hover::before,.service-card:hover::after{opacity:1;}
+
+.service-icon{font-size:34px;margin-bottom:14px;display:block;filter:sepia(1) saturate(10) hue-rotate(310deg) brightness(0.85);}
+
+.service-num{position:absolute;top:14px;right:16px;font-family:'Orbitron',monospace;font-size:11px;color:rgba(0,130,200,0.1);letter-spacing:2px;}
+
+.service-title{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#ffffff;margin-bottom:10px;}
+
+.service-desc{font-size:13px;line-height:1.75;color:#ffffff;}
+
+
+
+/* HOW */
+
+#how{background:var(--bg2);}
+
+#how .inner{max-width:1100px;margin:0 auto;padding:100px 60px;}
+
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));position:relative;}
+
+.steps-grid::before{content:'';position:absolute;top:36px;left:10%;right:10%;height:1px;background:linear-gradient(to right,transparent,rgba(0,130,200,0.3),transparent);}
+
+.step-item{text-align:center;padding:28px 20px;}
+
+.step-num{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.05);border:2px solid rgba(0,100,200,0.3);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:var(--green);transition:all .3s;}
+
+.step-item:hover .step-num{background:var(--green);color:#fff;box-shadow:0 4px 28px rgba(180,0,0,0.45);border-color:var(--green);}
+
+.step-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:#ffffff;margin-bottom:10px;}
+
+.step-desc{font-size:13px;color:#ffffff;line-height:1.7;}
+
+
+
+/* TECH */
+
+#technology{background:var(--bg);}
+
+#technology .inner{max-width:1200px;margin:0 auto;padding:100px 60px;}
+
+.tech-inner{display:flex;gap:70px;align-items:center;flex-wrap:wrap;}
+
+.text-side{flex:1;min-width:280px;}
+
+.tech-visual{flex:0 0 280px;display:flex;justify-content:center;}
+
+.tech-grid{display:flex;flex-wrap:wrap;gap:10px;}
+
+.tech-badge{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;padding:7px 15px;border:1px solid rgba(0,130,200,0.22);color:#ffffff;background:rgba(255,255,255,0.05);text-transform:uppercase;transition:all .3s;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);}
+
+.tech-badge:hover{border-color:var(--green);color:var(--green);background:rgba(180,0,0,0.08);}
+
+.circuit-board{animation:boardFloat 5s ease-in-out infinite;}
+
+@keyframes boardFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+
+
+
+/* ABOUT */
+
+#about{background:var(--dark2);}
+
+#about .inner{max-width:900px;margin:0 auto;padding:100px 60px;text-align:center;}
+
+#about .section-title{color:#fff;}
+
+#about .section-line{margin:0 auto 48px;}
+
+.about-text{font-size:16px;line-height:1.9;color:#ffffff;max-width:700px;margin:0 auto 36px;}
+
+.about-text strong{color:var(--green2);}
+
+.about-loc{display:inline-flex;align-items:center;gap:10px;font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:#ffffff;border:1px solid rgba(180,0,0,0.3);padding:10px 24px;}
+
+
+
+/* CONTACT */
+
+#contact{background:var(--bg3);}
+
+#contact .inner{max-width:780px;margin:0 auto;padding:100px 60px;}
+
+.form-wrap{background:rgba(255,255,255,0.05);border:1px solid rgba(0,100,200,0.25);padding:52px 48px;position:relative;clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));box-shadow:0 20px 60px rgba(0,130,200,0.1);backdrop-filter:blur(16px);}
+
+.form-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--green),var(--green3),transparent);}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+
+.form-group{display:flex;flex-direction:column;gap:6px;}
+
+.form-group.full{grid-column:1/-1;}
+
+.form-group label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:rgba(180,0,0,0.6);text-transform:uppercase;}
+
+.form-group input,.form-group select,.form-group textarea{background:rgba(255,255,255,0.07);border:1.5px solid rgba(0,100,200,0.25);color:#ffffff;padding:12px 16px;font-family:'Exo 2',sans-serif;font-size:14px;outline:none;transition:all .3s;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);}
+
+.form-group select{clip-path:none;background:#0d1f3c;color:#ffffff;}
+
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(180,0,0,0.5);box-shadow:0 0 14px rgba(180,0,0,0.1);}
+
+.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(255,255,255,0.3);}
+
+.form-group textarea{resize:vertical;min-height:130px;}
+
+.form-submit{width:100%;font-family:'Orbitron',monospace;font-size:13px;letter-spacing:4px;padding:16px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;cursor:pointer;text-transform:uppercase;font-weight:900;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);transition:all .3s;margin-top:8px;box-shadow:0 4px 24px rgba(180,0,0,0.3);}
+
+.form-submit:hover{box-shadow:0 6px 36px rgba(220,0,0,0.5);transform:translateY(-2px);}
+
+.form-note{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:#ffffff;text-align:center;margin-top:18px;}
+
+.form-note a{color:var(--green);text-decoration:none;}
+
+#successMsg{display:none;text-align:center;padding:32px;border:1px solid rgba(180,0,0,0.3);background:rgba(180,0,0,0.06);margin-top:20px;}
+
+#successMsg h3{font-family:'Orbitron',monospace;color:var(--green);font-size:18px;margin-bottom:8px;}
+
+#successMsg p{font-family:'Share Tech Mono',monospace;font-size:12px;color:#ffffff;letter-spacing:2px;}
+
+
+
+/* FOOTER */
+
+footer{background:var(--dark);border-top:1px solid rgba(180,0,0,0.15);padding:50px 40px;text-align:center;position:relative;overflow:hidden;}
+
+footer::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(180,0,0,0.07) 0%,transparent 60%);pointer-events:none;}
+
+.footer-logo{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;margin-bottom:8px;}
+
+.fl-code{color:#fff;}
+
+.fl-forge{color:#ff2222;text-shadow:0 0 20px rgba(255,34,34,0.7);}
+
+.footer-sub{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:5px;color:#ffffff;margin-bottom:18px;}
+
+.footer-links{display:flex;gap:22px;justify-content:center;margin:16px 0;list-style:none;flex-wrap:wrap;}
+
+.footer-links a{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:#ffffff;text-decoration:none;text-transform:uppercase;transition:color .2s;}
+
+.footer-links a:hover{color:var(--green2);}
+
+.footer-email a{font-family:'Share Tech Mono',monospace;font-size:13px;color:#ffffff;text-decoration:none;letter-spacing:1px;}
+
+.footer-email a:hover{color:var(--green2);}
+
+.footer-loc{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:#ffffff;margin-top:10px;}
+
+.reveal{opacity:1;transform:translateY(0);transition:opacity .65s,transform .65s;}
+
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+::-webkit-scrollbar{width:4px;}
+
+::-webkit-scrollbar-track{background:#091628;}
+
+::-webkit-scrollbar-thumb{background:rgba(180,0,0,0.45);border-radius:2px;}
+
+@media(max-width:900px){nav{padding:0 16px;}.nav-links{display:none;}#services .inner,#how .inner,#technology .inner,#about .inner,#contact .inner{padding:60px 20px;}.form-wrap{padding:28px 20px;}.form-grid{grid-template-columns:1fr;}.stats-bar{gap:40px;padding:40px 20px;}.tech-inner{flex-direction:column;}}
+
+</style>
+
+</head>
+
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="grid-bg"></div>
+
+<svg class="tech-float" style="top:9%;left:2%;width:85px;opacity:.07;animation-duration:7s;" viewBox="0 0 100 110"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#0088cc" stroke-width="2.5"/></svg>
+
+<svg class="tech-float" style="top:26%;right:2%;width:58px;opacity:.09;animation-duration:9s;animation-delay:1s;" viewBox="0 0 100 110"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#cc2222" stroke-width="3"/></svg>
+
+<svg class="tech-float" style="top:54%;left:1%;width:44px;opacity:.07;animation-duration:11s;animation-delay:2s;" viewBox="0 0 100 110"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#0088cc" stroke-width="3"/></svg>
+
+<svg class="tech-float" style="top:73%;right:2%;width:68px;opacity:.06;animation-duration:8s;animation-delay:3s;" viewBox="0 0 100 110"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#cc2222" stroke-width="2"/></svg>
+
+
+
+<!-- TICKER -->
+
+<div class="verse-ticker">
+
+  <div class="ticker-track">
+
+    <span class="ticker-text">"Apascentai o rebanho de Deus que está entre vós, tendo cuidado dele, não por força, mas voluntariamente; nem por torpe ganância, mas de ânimo pronto; nem como tendo domínio sobre a herança de Deus, mas servindo de exemplo ao rebanho."<span class="ticker-ref">&nbsp;— 1 Pedro 5: 2-3 &nbsp;✦&nbsp;</span></span>
+
+    <span class="ticker-text">"Apascentai o rebanho de Deus que está entre vós, tendo cuidado dele, não por força, mas voluntariamente; nem por torpe ganância, mas de ânimo pronto; nem como tendo domínio sobre a herança de Deus, mas servindo de exemplo ao rebanho."<span class="ticker-ref">&nbsp;— 1 Pedro 5: 2-3 &nbsp;✦&nbsp;</span></span>
+
+  </div>
+
+</div>
+
+
+
+<!-- NAV -->
+
+<nav>
+
+  <a class="nav-logo" href="#">
+
+    <svg class="nav-logo-hex" viewBox="0 0 100 110">
+
+      <defs><linearGradient id="nHex" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient></defs>
+
+      <polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="rgba(255,255,255,0.04)" stroke="url(#nHex)" stroke-width="2.5"/>
+
+      <text x="50" y="62" text-anchor="middle" font-family="'Courier New',monospace" font-weight="bold" font-size="28" fill="#ff2222" letter-spacing="-1">&lt;/&gt;</text>
+
+    </svg>
+
+    <div class="nav-brand"><span class="nb-code">CODE</span><span class="nb-forge">FORGE</span></div>
+
+  </a>
+
+  <ul class="nav-links">
+
+    <li><a href="#services">Serviços</a></li>
+
+    <li><a href="#how">Processo</a></li>
+
+    <li><a href="#technology">Tecnologia</a></li>
+
+    <li><a href="#contact">Contato</a></li>
+
+  </ul>
+
+  <a href="#contact" class="nav-cta">Orçamento</a>
+
+</nav>
+
+
+
+<div class="content">
+
+<!-- HERO -->
+
+<div id="hero">
+
+  <svg class="hero-hex" style="top:14%;left:5%;width:76px;animation-duration:6s;" viewBox="0 0 100 110" opacity=".09"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#0088cc" stroke-width="3"/></svg>
+
+  <svg class="hero-hex" style="top:20%;right:6%;width:52px;animation-duration:8s;animation-delay:1.5s;" viewBox="0 0 100 110" opacity=".1"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#cc2222" stroke-width="4"/></svg>
+
+  <svg class="hero-hex" style="bottom:22%;left:8%;width:44px;animation-duration:10s;animation-delay:1s;" viewBox="0 0 100 110" opacity=".08"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#0088cc" stroke-width="3"/></svg>
+
+  <svg class="hero-hex" style="bottom:26%;right:7%;width:66px;animation-duration:7s;animation-delay:2s;" viewBox="0 0 100 110" opacity=".07"><polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="none" stroke="#cc2222" stroke-width="3"/></svg>
+
+  <p class="hero-tag">▸ SOFTWARE CREATOR STUDIO</p>
+
+  <div class="hero-logo-wrap">
+
+    <svg width="116" height="128" viewBox="0 0 100 110">
+
+      <defs>
+
+        <linearGradient id="hHex" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+
+        <filter id="hGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+
+      </defs>
+
+      <polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" fill="rgba(255,255,255,0.04)" stroke="url(#hHex)" stroke-width="2.5" filter="url(#hGlow)"/>
+
+      <polygon points="50,18 80,34 80,66 50,82 20,66 20,34" fill="none" stroke="rgba(255,34,34,0.2)" stroke-width="1"/>
+
+      <circle cx="50" cy="10" r="3.5" fill="#ffffff"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>
+
+      <text x="50" y="63" text-anchor="middle" font-family="'Courier New',monospace" font-weight="bold" font-size="26" fill="#ff2222" filter="url(#hGlow)" letter-spacing="-1">&lt;/&gt;</text>
+
+    </svg>
+
+  </div>
+
+  <h1 class="hero-title"><span class="wt">CODE</span><span class="gt">FORGE</span></h1>
+
+  <p class="hero-sub">SOFTWARE · AUTOMAÇÃO · WEBSITES · APLICATIVOS</p>
+
+  <div class="hero-pills">
+
+    <div class="pill">🌐 Sites Modernos</div><div class="pill">📱 Aplicativos</div>
+
+    <div class="pill">⚙️ Automação</div><div class="pill">💬 Chat Boot</div>
+
+    <div class="pill">📂 Catálogo Digital</div><div class="pill">🛒 E-commerce</div>
+
+    <div class="pill">🤖 Robótica &amp; IoT</div><div class="pill">☁️ Sistemas em Nuvem</div>
+
+  </div>
+
+  <div class="hero-btns">
+
+    <a href="#contact" class="btn-primary">▸ Solicitar Orçamento</a>
+
+    <a href="#services" class="btn-ghost">Ver Serviços</a>
+
+  </div>
+
+  <div class="scroll-hint"><span>SCROLL</span><div class="scroll-arrow"></div></div>
+
+</div>
+
+
+
+<!-- STATS -->
+
+<div class="stats-bar">
+
+  <div class="stat-item"><span class="stat-num" data-target="220">0</span><span class="stat-label">Projetos Entregues</span></div>
+
+  <div class="stat-div"></div>
+
+  <div class="stat-item"><span class="stat-num" data-target="8">0</span><span class="stat-label">Anos de Experiência</span></div>
+
+  <div class="stat-div"></div>
+
+  <div class="stat-item"><span class="stat-num" data-target="100">0</span><span class="stat-label">% Satisfação</span></div>
+
+  <div class="stat-div"></div>
+
+  <div class="stat-item"><span class="stat-num" data-target="24">0</span><span class="stat-label">Suporte Horas/Dia</span></div>
+
+</div>
+
+<div class="neon-line"></div>
+
+
+
+<!-- SERVICES -->
+
+<div id="services"><div class="inner">
+
+  <p class="section-label reveal">// 01 - O QUE FAZEMOS</p>
+
+  <h2 class="section-title reveal">Nossos <span>Serviços</span></h2>
+
+  <div class="section-line reveal"></div>
+
+  <div class="services-grid">
+
+    <div class="service-card reveal"><span class="service-num">01</span><span class="service-icon">🌐</span><h3 class="service-title">Criação de Websites</h3><p class="service-desc">Sites institucionais, landing pages e portais modernos com design único, responsivo e otimizado para SEO e conversão.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">02</span><span class="service-icon">📱</span><h3 class="service-title">Aplicativos Mobile</h3><p class="service-desc">Apps Android e iOS nativos ou híbridos com UX excepcional, notificações push e integração com APIs externas.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">03</span><span class="service-icon">💬</span><h3 class="service-title">Chat Boot Inteligente</h3><p class="service-desc">Chatbots com IA para atendimento automático 24h, qualificação de leads e integração com WhatsApp e redes sociais.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">04</span><span class="service-icon">📂</span><h3 class="service-title">Catálogo Digital</h3><p class="service-desc">Catálogos interativos online com imagens, filtros, links de pedido e atualização de produtos em tempo real.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">05</span><span class="service-icon">⚙️</span><h3 class="service-title">Automação de Processos</h3><p class="service-desc">Scripts, bots e sistemas que automatizam tarefas repetitivas, conectam plataformas e eliminam trabalho manual.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">06</span><span class="service-icon">🖥️</span><h3 class="service-title">Sistemas sob Medida</h3><p class="service-desc">ERPs, CRMs e plataformas customizadas desenvolvidas do zero para atender as necessidades exatas da sua empresa.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">07</span><span class="service-icon">🛒</span><h3 class="service-title">E-commerce Completo</h3><p class="service-desc">Lojas virtuais com gateway de pagamento, gestão de estoque, relatórios e painel administrativo completo.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">08</span><span class="service-icon">🔗</span><h3 class="service-title">APIs &amp; Integrações</h3><p class="service-desc">Conexão entre sistemas, APIs REST/GraphQL, webhooks e integrações com marketplaces e ERPs.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">09</span><span class="service-icon">🤖</span><h3 class="service-title">Robótica &amp; IoT</h3><p class="service-desc">Sensores, microcontroladores e dispositivos conectados para automação industrial e residencial.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">10</span><span class="service-icon">☁️</span><h3 class="service-title">Cloud &amp; DevOps</h3><p class="service-desc">Infraestrutura em nuvem, CI/CD, Docker, deploy automático e monitoramento contínuo de performance.</p></div>
+
+    <div class="service-card reveal"><span class="service-num">11</span><span class="service-icon">🔐</span><h3 class="service-title">Segurança Digital</h3><p class="service-desc">Auditoria de código, proteção de dados, conformidade LGPD e consultoria para projetos críticos.</p></div>
+
+  </div>
+
+</div></div>
+
+<div class="neon-line"></div>
+
+
+
+<!-- HOW -->
+
+<div id="how"><div class="inner">
+
+  <p class="section-label reveal">// 02 - PROCESSO</p>
+
+  <h2 class="section-title reveal">Como <span>Trabalhamos</span></h2>
+
+  <div class="section-line reveal"></div>
+
+  <div class="steps-grid">
+
+    <div class="step-item reveal"><div class="step-num">01</div><h3 class="step-title">Briefing</h3><p class="step-desc">Entendemos sua necessidade, objetivos e contexto do projeto com atenção total.</p></div>
+
+    <div class="step-item reveal"><div class="step-num">02</div><h3 class="step-title">Proposta</h3><p class="step-desc">Escopo, cronograma e orçamento detalhados com total transparência.</p></div>
+
+    <div class="step-item reveal"><div class="step-num">03</div><h3 class="step-title">Desenvolvimento</h3><p class="step-desc">Desenvolvimento ágil com entregas parciais e feedback contínuo.</p></div>
+
+    <div class="step-item reveal"><div class="step-num">04</div><h3 class="step-title">Entrega &amp; Suporte</h3><p class="step-desc">Deploy, treinamento e suporte técnico dedicado pós-entrega.</p></div>
+
+  </div>
+
+</div></div>
+
+<div class="neon-line"></div>
+
+
+
+<!-- TECHNOLOGY -->
+
+<div id="technology"><div class="inner">
+
+  <div class="tech-inner">
+
+    <div class="text-side">
+
+      <p class="section-label reveal">// 03 - STACK TECNOLÓGICO</p>
+
+      <h2 class="section-title reveal">Tecnologia <span>de Ponta</span></h2>
+
+      <div class="section-line reveal"></div>
+
+      <p style="color:#ffffff;line-height:1.85;margin-bottom:32px;font-size:15px;" class="reveal">Utilizamos as tecnologias mais modernas para construir soluções escaláveis, seguras e de alto desempenho. Do wireframe ao deploy, você conta com uma equipe apaixonada e comprometida com resultados reais.</p>
+
+      <div class="tech-grid reveal">
+
+        <div class="tech-badge">React</div><div class="tech-badge">Node.js</div><div class="tech-badge">Python</div><div class="tech-badge">Flutter</div><div class="tech-badge">AWS</div><div class="tech-badge">Docker</div><div class="tech-badge">PostgreSQL</div><div class="tech-badge">MongoDB</div><div class="tech-badge">TypeScript</div><div class="tech-badge">Raspberry Pi</div><div class="tech-badge">Arduino</div><div class="tech-badge">Next.js</div><div class="tech-badge">Vue.js</div><div class="tech-badge">GraphQL</div><div class="tech-badge">OpenAI API</div><div class="tech-badge">Kubernetes</div>
+
+      </div>
+
+    </div>
+
+    <div class="tech-visual reveal">
+
+      <div class="circuit-board">
+
+        <svg width="260" height="260" viewBox="0 0 260 260">
+
+          <defs>
+
+            <linearGradient id="cGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff2222" stop-opacity=".9"/><stop offset="100%" stop-color="#ff6666" stop-opacity=".6"/></linearGradient>
+
+            <filter id="cGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+
+          </defs>
+
+          <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(180,0,0,0.1)" stroke-width="1"/>
+
+          <rect x="55" y="55" width="150" height="150" rx="10" fill="rgba(180,0,0,0.04)" stroke="url(#cGrad)" stroke-width="1.5" filter="url(#cGlow)"/>
+
+          <rect x="95" y="95" width="70" height="70" rx="5" fill="rgba(180,0,0,0.07)" stroke="url(#cGrad)" stroke-width="2"/>
+
+          <text x="130" y="128" text-anchor="middle" font-family="'Courier New',monospace" font-size="10" fill="url(#cGrad)" letter-spacing="1">CODE</text>
+
+          <text x="130" y="143" text-anchor="middle" font-family="'Courier New',monospace" font-size="10" fill="url(#cGrad)" letter-spacing="1">FORGE</text>
+
+          <line x1="130" y1="95" x2="130" y2="62" stroke="rgba(220,0,0,0.7)" stroke-width="1.5"><animate attributeName="stroke-opacity" values=".7;.15;.7" dur="2s" repeatCount="indefinite"/></line>
+
+          <line x1="103" y1="95" x2="103" y2="72" stroke="rgba(180,0,0,0.4)" stroke-width="1.5"/>
+
+          <line x1="157" y1="95" x2="157" y2="72" stroke="rgba(180,0,0,0.4)" stroke-width="1.5"/>
+
+          <line x1="130" y1="165" x2="130" y2="198" stroke="rgba(220,0,0,0.7)" stroke-width="1.5"><animate attributeName="stroke-opacity" values=".7;.15;.7" dur="2s" begin=".5s" repeatCount="indefinite"/></line>
+
+          <line x1="95" y1="130" x2="58" y2="130" stroke="rgba(220,0,0,0.7)" stroke-width="1.5"><animate attributeName="stroke-opacity" values=".7;.15;.7" dur="2s" begin="1s" repeatCount="indefinite"/></line>
+
+          <line x1="165" y1="130" x2="202" y2="130" stroke="rgba(220,0,0,0.7)" stroke-width="1.5"><animate attributeName="stroke-opacity" values=".7;.15;.7" dur="2s" begin="1.5s" repeatCount="indefinite"/></line>
+
+          <circle cx="130" cy="130" r="6" fill="rgba(180,0,0,0.1)" stroke="#ff2222" stroke-width="1.5"><animate attributeName="r" values="6;11;6" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>
+
+          <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(220,0,0,0.28)" stroke-width="1" stroke-dasharray="40 700"><animateTransform attributeName="transform" type="rotate" from="0 130 130" to="360 130 130" dur="10s" repeatCount="indefinite"/></circle>
+
+          <ellipse cx="130" cy="255" rx="90" ry="6" fill="rgba(180,0,0,0.08)"/>
+
+        </svg>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div></div>
+
+<div class="neon-line"></div>
+
+
+
+<!-- CONTACT -->
+
+<div id="contact"><div class="inner">
+
+  <p class="section-label reveal">// 05 - FALE CONOSCO</p>
+
+  <h2 class="section-title reveal">Solicite seu <span>Orçamento</span></h2>
+
+  <div class="section-line reveal"></div>
+
+  <div class="form-wrap reveal">
+
+    <form id="quoteForm">
+
+      <div class="form-grid">
+
+        <div class="form-group"><label>Nome Completo *</label><input type="text" id="nome" placeholder="Seu nome completo" required/></div>
+
+        <div class="form-group"><label>E-mail *</label><input type="email" id="email" placeholder="seu@email.com" required/></div>
+
+        <div class="form-group"><label>Telefone / WhatsApp</label><input type="tel" id="telefone" placeholder="(41) 9 0000-0000"/></div>
+
+        <div class="form-group"><label>Empresa</label><input type="text" id="empresa" placeholder="Nome da empresa (opcional)"/></div>
+
+        <div class="form-group full"><label>Tipo de Projeto *</label>
+
+          <select id="projeto" required>
+
+            <option value="" disabled selected>Selecione o tipo de projeto</option>
+
+            <option>Website Institucional</option><option>Landing Page</option><option>Aplicativo Mobile</option><option>Chat Boot / Chatbot com IA</option><option>Catálogo Digital</option><option>Sistema / Software Personalizado</option><option>E-commerce / Loja Virtual</option><option>Automação de Processos</option><option>Robótica / IoT</option><option>API / Integração de Sistemas</option><option>Cloud / DevOps</option><option>Consultoria Técnica</option><option>Outro</option>
+
+          </select>
+
+        </div>
+
+        <div class="form-group full"><label>Descreva seu Projeto *</label><textarea id="descricao" placeholder="Funcionalidades desejadas, prazo estimado, orçamento disponível e detalhes relevantes..." required></textarea></div>
+
+      </div>
+
+      <button type="submit" class="form-submit">▸ ENVIAR SOLICITAÇÃO DE ORÇAMENTO</button>
+
+    </form>
+
+    <div id="successMsg"><h3>✅ SOLICITAÇÃO ENVIADA!</h3><p>Recebemos seu contato. Retornaremos em breve no e-mail informado.</p></div>
+
+    <p class="form-note">Contato direto: <a href="mailto:ronniecora@gmail.com">ronniecora@gmail.com</a></p>
+
+  </div>
+
+</div></div>
+
+
+
+<!-- FOOTER -->
+
+<footer>
+
+  <div class="footer-logo"><span class="fl-code">CODE</span><span class="fl-forge">FORGE</span></div>
+
+  <p class="footer-sub">SOFTWARE CREATOR STUDIO</p>
+
+  <ul class="footer-links">
+
+    <li><a href="#services">Serviços</a></li><li><a href="#how">Processo</a></li><li><a href="#technology">Tecnologia</a></li><li><a href="#contact">Contato</a></li>
+
+  </ul>
+
+  <p class="footer-email"><a href="mailto:ronniecora@gmail.com">ronniecora@gmail.com</a></p>
+
+  <p class="footer-loc">📍 CURITIBA - PARANÁ - BRASIL</p>
+
+  <p style="font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(255,255,255,0.07);margin-top:24px;letter-spacing:3px;">© 2025 CODEFORGE · ALL RIGHTS RESERVED</p>
+
+</footer>
+
+</div>
+
+
+
+<script>
+(function(){const c=['#0088cc','#00b8e6','#cc0000','#ff2222','#0099dd'];for(let i=0;i<28;i++){const p=document.createElement('div');p.className='particle';const s=Math.random()*3+.8;p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}vw;background:${c[~~(Math.random()*c.length)]};box-shadow:0 0 7px currentColor;animation-duration:${10+Math.random()*14}s;animation-delay:${Math.random()*12}s;`;document.body.appendChild(p);}})();
+
+const canvas=document.getElementById('bgCanvas'),ctx=canvas.getContext('2d');
+
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+
+resize();window.addEventListener('resize',resize);
+
+const nodes=Array.from({length:50},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*2+.5,blue:Math.random()>.4}));
+
+let mx=canvas.width/2,my=canvas.height/2;
+
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+
+function draw(){
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const g=ctx.createRadialGradient(mx,my,0,mx,my,230);g.addColorStop(0,'rgba(0,130,200,0.06)');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  nodes.forEach(n=>{n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>canvas.width)n.vx*=-1;if(n.y<0||n.y>canvas.height)n.vy*=-1;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=n.blue?'rgba(0,130,200,0.35)':'rgba(180,0,0,0.28)';ctx.fill();});
+
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<140){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(0,130,200,${.1*(1-d/140)})`;ctx.lineWidth=.5;ctx.stroke();}}
+
+  requestAnimationFrame(draw);
+
+}
+
+draw();
+
+const sObs=new IntersectionObserver(e=>{if(e[0].isIntersecting){document.querySelectorAll('.stat-num[data-target]').forEach(el=>{const t=+el.getAttribute('data-target');let c=0,step=t/60;const tm=setInterval(()=>{c+=step;if(c>=t){c=t;clearInterval(tm);}const lbl=el.parentElement.querySelector('.stat-label').textContent;el.textContent=Math.floor(c)+(lbl.includes('%')?'%':'+');},22);});sObs.disconnect();}},{threshold:.3});
+
+sObs.observe(document.querySelector('.stats-bar'));
+
+const rObs=new IntersectionObserver(e=>{e.forEach(ev=>{if(ev.isIntersecting)ev.target.classList.add('visible');});},{threshold:.1});
+
+document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('visible');rObs.observe(el);});
+
+document.getElementById('quoteForm').addEventListener('submit',function(e){e.preventDefault();var nome=document.getElementById('nome').value,email=document.getElementById('email').value,telefone=document.getElementById('telefone').value,empresa=document.getElementById('empresa').value,projeto=document.getElementById('projeto').value,descricao=document.getElementById('descricao').value;var s=encodeURIComponent('[CODEFORGE] Orcamento: '+projeto+' - '+nome);var b=encodeURIComponent('NOVA SOLICITACAO - CODEFORGE\n\nNome: '+nome+'\nE-mail: '+email+'\nTelefone: '+telefone+'\nEmpresa: '+empresa+'\nProjeto: '+projeto+'\n\nDescricao:\n'+descricao+'\n\n- Site CODEFORGE');window.location.href='mailto:ronniecora@gmail.com?subject='+s+'&body='+b;document.getElementById('quoteForm').style.display='none';document.getElementById('successMsg').style.display='block';});
+
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});});});
+
+const glow=document.createElement('div');glow.style.cssText='position:fixed;width:320px;height:320px;background:radial-gradient(circle,rgba(0,130,200,0.05) 0%,transparent 70%);pointer-events:none;z-index:1;border-radius:50%;transform:translate(-50%,-50%);transition:left .1s,top .1s;';document.body.appendChild(glow);document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+
+</script>
+
+<style>
+/* ── CHATBOT OVERLAY ── */
+#cf-chat-overlay{
+  display:none;position:fixed;inset:0;background:rgba(5,12,25,0.7);
+  z-index:9998;backdrop-filter:blur(4px);animation:cfFadeIn .3s ease;
+}
+@keyframes cfFadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── CHATBOT WINDOW ── */
+#cf-chat{
+  display:none;position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:min(480px,100vw);max-height:90vh;
+  background:#080f1e;border:1px solid rgba(255,255,255,0.1);
+  border-bottom:none;
+  clip-path:polygon(0 18px,18px 0,100% 0,100% 100%,0 100%);
+  z-index:9999;flex-direction:column;overflow:hidden;
+  box-shadow:0 -8px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(255,34,34,0.15);
+  animation:cfSlideUp .4s cubic-bezier(.16,1,.3,1);
+}
+@keyframes cfSlideUp{from{transform:translateX(-50%) translateY(100%)}to{transform:translateX(-50%) translateY(0)}}
+
+/* ── HEADER ── */
+#cf-header{
+  background:linear-gradient(135deg,#0d1f3c,#111e35);
+  border-bottom:1px solid rgba(255,34,34,0.2);
+  padding:14px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0;
+  position:relative;
+}
+#cf-header::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,#ff2222,#cc0000,transparent);
+}
+#cf-logo-wrap{
+  width:38px;height:38px;border-radius:50%;background:rgba(255,34,34,0.1);
+  border:1.5px solid rgba(255,34,34,0.4);display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;position:relative;
+}
+#cf-logo-wrap::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(255,34,34,0.15);animation:cfPulseRing 2s ease-in-out infinite;
+}
+@keyframes cfPulseRing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.12)}}
+#cf-logo-wrap svg{width:20px;height:20px;}
+.cf-header-info{flex:1;}
+.cf-bot-name{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:#fff;letter-spacing:1px;}
+.cf-bot-status{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(255,100,100,0.8);letter-spacing:2px;display:flex;align-items:center;gap:5px;margin-top:2px;}
+.cf-status-dot{width:6px;height:6px;border-radius:50%;background:#ff2222;animation:cfBlink 1.5s ease-in-out infinite;}
+@keyframes cfBlink{0%,100%{opacity:1}50%{opacity:.3}}
+#cf-close{
+  background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.4);
+  font-size:20px;line-height:1;padding:4px 8px;transition:color .2s;
+  font-family:monospace;
+}
+#cf-close:hover{color:#ff2222;}
+
+/* ── MESSAGES ── */
+#cf-messages{
+  flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;
+  gap:12px;min-height:220px;max-height:340px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,34,34,0.3) transparent;
+}
+#cf-messages::-webkit-scrollbar{width:3px;}
+#cf-messages::-webkit-scrollbar-thumb{background:rgba(255,34,34,0.3);border-radius:2px;}
+
+.cf-msg{display:flex;gap:8px;align-items:flex-end;animation:cfMsgIn .3s ease;}
+@keyframes cfMsgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cf-msg.bot{flex-direction:row;}
+.cf-msg.user{flex-direction:row-reverse;}
+
+.cf-avatar{
+  width:28px;height:28px;border-radius:50%;background:rgba(255,34,34,0.15);
+  border:1px solid rgba(255,34,34,0.3);display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;font-size:13px;
+}
+.cf-bubble{
+  max-width:78%;padding:10px 14px;font-family:'Exo 2',sans-serif;font-size:13px;
+  line-height:1.5;border-radius:2px;
+}
+.cf-msg.bot .cf-bubble{
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);
+  color:#fff;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);
+}
+.cf-msg.user .cf-bubble{
+  background:linear-gradient(135deg,rgba(180,0,0,0.35),rgba(100,0,0,0.35));
+  border:1px solid rgba(255,34,34,0.25);color:#fff;
+  clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px);
+}
+.cf-typing{display:flex;gap:4px;padding:4px 0;}
+.cf-typing span{
+  width:6px;height:6px;border-radius:50%;background:rgba(255,34,34,0.6);
+  animation:cfDot .9s ease-in-out infinite;
+}
+.cf-typing span:nth-child(2){animation-delay:.15s;}
+.cf-typing span:nth-child(3){animation-delay:.3s;}
+@keyframes cfDot{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ── OPTIONS ── */
+#cf-options{
+  padding:10px 16px 6px;display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;
+}
+.cf-opt{
+  font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;
+  padding:7px 13px;border:1px solid rgba(255,34,34,0.35);color:#fff;
+  background:rgba(255,34,34,0.07);cursor:pointer;text-transform:uppercase;
+  clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);
+  transition:all .2s;
+}
+.cf-opt:hover{background:rgba(255,34,34,0.2);border-color:rgba(255,34,34,0.6);}
+
+/* ── INPUT ── */
+#cf-input-wrap{
+  padding:12px 16px;border-top:1px solid rgba(255,255,255,0.06);
+  display:flex;gap:8px;align-items:center;flex-shrink:0;
+  background:rgba(0,0,0,0.2);
+}
+#cf-input{
+  flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+  color:#fff;padding:10px 14px;font-family:'Exo 2',sans-serif;font-size:13px;
+  outline:none;transition:border .2s;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);
+}
+#cf-input:focus{border-color:rgba(255,34,34,0.4);}
+#cf-input::placeholder{color:rgba(255,255,255,0.25);}
+#cf-send{
+  width:38px;height:38px;background:rgba(255,34,34,0.8);border:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+  transition:all .2s;flex-shrink:0;
+}
+#cf-send:hover{background:#ff2222;box-shadow:0 0 14px rgba(255,34,34,0.5);}
+#cf-send svg{width:16px;height:16px;fill:#fff;}
+
+/* ── STATUS BAR ── */
+#cf-status-bar{
+  font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;
+  color:rgba(255,255,255,0.2);text-align:center;padding:6px;
+  border-top:1px solid rgba(255,255,255,0.04);flex-shrink:0;
+}
+/* ── SUCCESS ── */
+#cf-success{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 24px;text-align:center;gap:14px;
+}
+#cf-success .cf-success-icon{font-size:48px;}
+#cf-success h3{font-family:'Orbitron',monospace;color:#ff2222;font-size:16px;letter-spacing:2px;}
+#cf-success p{font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(255,255,255,0.6);letter-spacing:1px;line-height:1.8;}
+</style>
+
+<!-- CHATBOT HTML -->
+<div id="cf-chat-overlay"></div>
+<div id="cf-chat">
+  <div id="cf-header">
+    <div id="cf-logo-wrap">
+      <svg viewBox="0 0 100 110" fill="none">
+        <polygon points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5" stroke="#ff2222" stroke-width="3"/>
+        <text x="50" y="63" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="30" fill="#ff2222">&lt;/&gt;</text>
+      </svg>
+    </div>
+    <div class="cf-header-info">
+      <div class="cf-bot-name">CODEFORGE BOT</div>
+      <div class="cf-bot-status"><span class="cf-status-dot"></span>ONLINE - RESPONDENDO AGORA</div>
+    </div>
+    <button id="cf-close">✕</button>
+  </div>
+
+  <div id="cf-messages"></div>
+  <div id="cf-options"></div>
+
+  <div id="cf-input-wrap">
+    <input id="cf-input" type="text" placeholder="Digite sua resposta..." autocomplete="off"/>
+    <button id="cf-send">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+  <div id="cf-success">
+    <div class="cf-success-icon">✅</div>
+    <h3>MENSAGEM ENVIADA!</h3>
+    <p>Recebemos seu contato.<br>Nossa equipe retorna em breve.</p>
+  </div>
+  <div id="cf-status-bar">CODEFORGE © SECURE CHAT · POWERED BY AI</div>
+</div>
+
+<script>
+(function(){
+  var WHATSAPP_NUM = '5541995578685';
+  var CALLMEBOT_KEY = 'SUA_API_KEY';
+
+  var FLOW = [
+    { id:'start',   bot:'Ola! Sou o assistente da CODEFORGE.\n\nComo posso te ajudar hoje?',
+      opts:['Quero um site','Quero um app','Automacao de processos','E-commerce','Chatbot com IA','Outro projeto'] },
+    { id:'nome',    bot:'Otimo! Qual e o seu nome?', input:true },
+    { id:'empresa', bot:'E o nome da sua empresa (opcional)?', input:true },
+    { id:'contato', bot:'Qual e o seu WhatsApp ou e-mail para contato?', input:true },
+    { id:'detalhe', bot:'Descreva brevemente o que precisa. Prazo e orcamento aproximado tambem ajudam:', input:true },
+    { id:'fim',     bot:'Perfeito! Registrei tudo. Nossa equipe entrara em contato em breve. Obrigado pelo interesse na CODEFORGE!', final:true }
+  ];
+
+  var step = 0;
+  var data = { projeto:'' };
+  var chat    = document.getElementById('cf-chat');
+  var overlay = document.getElementById('cf-chat-overlay');
+  var msgs    = document.getElementById('cf-messages');
+  var opts    = document.getElementById('cf-options');
+  var input   = document.getElementById('cf-input');
+  var wrap    = document.getElementById('cf-input-wrap');
+  var success = document.getElementById('cf-success');
+  var statusB = document.getElementById('cf-status-bar');
+
+  function openChat(){
+    chat.style.display    = 'flex';
+    overlay.style.display = 'block';
+    if(step === 0) setTimeout(function(){ showStep(0); }, 400);
+  }
+  function closeChat(){
+    chat.style.display    = 'none';
+    overlay.style.display = 'none';
+  }
+
+  setTimeout(openChat, 10000);
+
+  document.getElementById('cf-close').onclick = closeChat;
+  overlay.onclick = closeChat;
+
+  function addMsg(text, from){
+    var icon = from === 'bot' ? '\uD83E\uDD16' : '\uD83D\uDC64';
+    var div = document.createElement('div');
+    div.className = 'cf-msg ' + from;
+    var formatted = text.replace(/\*(.*?)\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    div.innerHTML = '<div class="cf-avatar">' + icon + '</div><div class="cf-bubble">' + formatted + '</div>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping(){
+    var div = document.createElement('div');
+    div.className = 'cf-msg bot';
+    div.id = 'cf-typing';
+    div.innerHTML = '<div class="cf-avatar">\uD83E\uDD16</div><div class="cf-bubble"><div class="cf-typing"><span></span><span></span><span></span></div></div>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  function showStep(i){
+    opts.innerHTML = '';
+    wrap.style.display = 'none';
+    var s = FLOW[i];
+    var t = showTyping();
+    setTimeout(function(){
+      t.remove();
+      addMsg(s.bot, 'bot');
+      if(s.final){ finish(); return; }
+      if(s.opts){
+        s.opts.forEach(function(o){
+          var b = document.createElement('button');
+          b.className = 'cf-opt';
+          b.textContent = o;
+          b.onclick = function(){
+            data.projeto = o;
+            addMsg(o, 'user');
+            step++;
+            setTimeout(function(){ showStep(step); }, 600);
+          };
+          opts.appendChild(b);
+        });
+      } else if(s.input){
+        wrap.style.display = 'flex';
+        input.value = '';
+        input.focus();
+      }
+    }, 900);
+  }
+
+  function sendInput(){
+    var val = input.value.trim();
+    if(!val) return;
+    var keys = ['_','nome','empresa','contato','descricao'];
+    data[keys[step]] = val;
+    addMsg(val, 'user');
+    input.value = '';
+    wrap.style.display = 'none';
+    step++;
+    if(step < FLOW.length) setTimeout(function(){ showStep(step); }, 600);
+  }
+
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter') sendInput(); });
+  document.getElementById('cf-send').onclick = sendInput;
+
+  function finish(){
+    setTimeout(function(){
+      opts.innerHTML = '';
+      wrap.style.display = 'none';
+      msgs.style.display = 'none';
+      statusB.style.display = 'none';
+      success.style.display = 'flex';
+      sendWhatsApp();
+    }, 800);
+  }
+
+  function sendWhatsApp(){
+    if(WHATSAPP_NUM === 'SEU_NUMERO' || CALLMEBOT_KEY === 'SUA_API_KEY') return;
+    var msg = 'NOVO LEAD CODEFORGE BOT' +
+      '%0ANome: ' + (data.nome||'-') +
+      '%0AProjeto: ' + (data.projeto||'-') +
+      '%0AEmpresa: ' + (data.empresa||'-') +
+      '%0AContato: ' + (data.contato||'-') +
+      '%0ADetalhes: ' + (data.descricao||'-') +
+      '%0AHorario: ' + new Date().toLocaleString('pt-BR');
+    var url = 'https://api.callmebot.com/whatsapp.php?phone=' + WHATSAPP_NUM + '&text=' + msg + '&apikey=' + CALLMEBOT_KEY;
+    var img = new Image();
+    img.src = url;
+  }
+})();
+</script>
+
+<style>
+/* ── BUBBLE WRAPPER ── */
+#cf-bubble-wrap{
+  position:fixed;bottom:28px;right:24px;z-index:9997;
+  display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+}
+
+/* ── FLOATING BUTTON ── */
+#cf-bubble-btn{
+  width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(135deg,#cc0000,#ff2222);
+  border:2px solid rgba(255,255,255,0.15);
+  box-shadow:0 4px 24px rgba(200,0,0,0.5),0 0 0 0 rgba(255,34,34,0.4);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  animation:cfBubblePulse 2.5s ease-in-out infinite;
+  transition:transform .2s,box-shadow .2s;
+  position:relative;
+}
+#cf-bubble-btn:hover{
+  transform:scale(1.1);
+  box-shadow:0 6px 32px rgba(200,0,0,0.7),0 0 0 8px rgba(255,34,34,0.1);
+}
+@keyframes cfBubblePulse{
+  0%,100%{box-shadow:0 4px 24px rgba(200,0,0,0.5),0 0 0 0 rgba(255,34,34,0.4);}
+  50%{box-shadow:0 4px 32px rgba(200,0,0,0.7),0 0 0 12px rgba(255,34,34,0.0);}
+}
+#cf-bubble-btn svg{width:30px;height:30px;}
+
+/* ── NOTIFICATION DOT ── */
+#cf-bubble-btn::after{
+  content:'1';position:absolute;top:-4px;right:-4px;
+  width:20px;height:20px;border-radius:50%;
+  background:#ffffff;color:#cc0000;
+  font-family:'Orbitron',monospace;font-size:10px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #0d1f3c;
+  animation:cfNotifPop .4s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes cfNotifPop{
+  0%{transform:scale(0);}60%{transform:scale(1.3);}100%{transform:scale(1);}
+}
+#cf-bubble-btn.no-notif::after{display:none;}
+
+/* ── SPEECH CLOUD ── */
+#cf-speech{
+  background:rgba(10,20,40,0.97);
+  border:1px solid rgba(255,34,34,0.35);
+  border-radius:14px 14px 4px 14px;
+  padding:12px 16px;max-width:210px;
+  position:relative;
+  box-shadow:0 4px 24px rgba(0,0,0,0.5),0 0 0 1px rgba(255,34,34,0.1);
+  animation:cfCloudIn .5s cubic-bezier(.16,1,.3,1);
+  cursor:pointer;
+}
+@keyframes cfCloudIn{
+  from{opacity:0;transform:translateY(10px) scale(.95);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+#cf-speech::after{
+  content:'';position:absolute;bottom:-8px;right:18px;
+  width:0;height:0;
+  border-left:8px solid transparent;
+  border-right:0px solid transparent;
+  border-top:8px solid rgba(255,34,34,0.35);
+}
+#cf-speech::before{
+  content:'';position:absolute;bottom:-6px;right:19px;
+  width:0;height:0;
+  border-left:7px solid transparent;
+  border-right:0px solid transparent;
+  border-top:7px solid rgba(10,20,40,0.97);
+  z-index:1;
+}
+.cf-cloud-top{
+  display:flex;align-items:center;gap:7px;margin-bottom:7px;
+  border-bottom:1px solid rgba(255,34,34,0.15);padding-bottom:7px;
+}
+.cf-cloud-ai-icon{
+  width:24px;height:24px;border-radius:50%;
+  background:rgba(255,34,34,0.12);border:1px solid rgba(255,34,34,0.4);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:13px;
+}
+.cf-cloud-name{
+  font-family:'Orbitron',monospace;font-size:9px;font-weight:700;
+  color:#ff2222;letter-spacing:2px;
+}
+.cf-cloud-msg{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:rgba(255,255,255,0.9);line-height:1.6;letter-spacing:.5px;
+}
+.cf-cloud-msg span.cf-cursor{
+  display:inline-block;width:2px;height:11px;background:#ff2222;
+  margin-left:2px;vertical-align:middle;
+  animation:cfCursor .7s steps(1) infinite;
+}
+@keyframes cfCursor{0%,100%{opacity:1;}50%{opacity:0;}}
+#cf-cloud-close{
+  position:absolute;top:6px;right:8px;
+  background:none;border:none;color:rgba(255,255,255,0.3);
+  font-size:13px;cursor:pointer;line-height:1;padding:2px 4px;
+  transition:color .2s;font-family:monospace;
+}
+#cf-cloud-close:hover{color:#ff2222;}
+#cf-orbit{
+  position:absolute;inset:-14px;border-radius:50%;
+  border:1px dashed rgba(255,34,34,0.25);
+  animation:cfOrbit 6s linear infinite;
+  pointer-events:none;
+}
+#cf-orbit::before{
+  content:'◆';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  font-size:8px;color:#ff2222;
+}
+@keyframes cfOrbit{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+#cf-bubble-wrap.chat-open #cf-speech{display:none;}
+</style>
+
+<!-- BUBBLE HTML -->
+<div id="cf-bubble-wrap">
+  <div id="cf-speech">
+    <button id="cf-cloud-close">✕</button>
+    <div class="cf-cloud-top">
+      <div class="cf-cloud-ai-icon">🤖</div>
+      <div class="cf-cloud-name">CODEFORGE AI</div>
+    </div>
+    <div class="cf-cloud-msg" id="cf-cloud-text"></div>
+  </div>
+
+  <div id="cf-bubble-btn" title="Falar com IA">
+    <div id="cf-orbit"></div>
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="10" stroke="white" stroke-width="1.5" fill="rgba(255,255,255,0.05)"/>
+      <circle cx="20" cy="20" r="4" fill="white"/>
+      <line x1="20" y1="10" x2="20" y2="4" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="20" y1="30" x2="20" y2="36" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="10" y1="20" x2="4" y2="20" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="30" y1="20" x2="36" y2="20" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="20" cy="4" r="2" fill="#ff2222"/>
+      <circle cx="20" cy="36" r="2" fill="#ff2222"/>
+      <circle cx="4" cy="20" r="2" fill="#ff2222"/>
+      <circle cx="36" cy="20" r="2" fill="#ff2222"/>
+      <path d="M13 13 L8 8M27 13 L32 8M13 27 L8 32M27 27 L32 32" stroke="rgba(255,255,255,0.4)" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+(function(){
+  var msgs = [
+    'Ola! Precisa de um site profissional?',
+    'Criamos apps, bots e sistemas sob medida.',
+    'Automacao inteligente para seu negocio.',
+    'Fale com nossa IA agora mesmo!',
+    'Mais de 220 projetos entregues.',
+    'Suporte 24h. Vamos conversar?',
+    'Chatbots com IA para seu negocio.',
+    'E-commerce completo, do zero ao ar.'
+  ];
+  var idx = 0;
+  var cloud = document.getElementById('cf-speech');
+  var cloudText = document.getElementById('cf-cloud-text');
+  var btn = document.getElementById('cf-bubble-btn');
+  var wrap = document.getElementById('cf-bubble-wrap');
+
+  function typeMsg(txt){
+    cloudText.innerHTML = '';
+    cloud.style.display = 'block';
+    var i = 0;
+    var cursor = '<span class="cf-cursor"></span>';
+    var timer = setInterval(function(){
+      cloudText.innerHTML = txt.substring(0, i) + cursor;
+      i++;
+      if(i > txt.length){
+        clearInterval(timer);
+        cloudText.innerHTML = txt + cursor;
+        setTimeout(function(){
+          if(cloud.style.display !== 'none'){
+            cloud.style.opacity = '0';
+            cloud.style.transition = 'opacity .5s';
+            setTimeout(function(){
+              cloud.style.display = 'none';
+              cloud.style.opacity = '1';
+              cloud.style.transition = '';
+              idx = (idx + 1) % msgs.length;
+              setTimeout(function(){ typeMsg(msgs[idx]); }, 8000);
+            }, 500);
+          }
+        }, 5000);
+      }
+    }, 45);
+  }
+
+  setTimeout(function(){ typeMsg(msgs[0]); }, 3000);
+
+  btn.onclick = function(){
+    btn.classList.add('no-notif');
+    wrap.classList.add('chat-open');
+    var chatEl = document.getElementById('cf-chat');
+    var overlayEl = document.getElementById('cf-chat-overlay');
+    if(chatEl){ chatEl.style.display = 'flex'; }
+    if(overlayEl){ overlayEl.style.display = 'block'; }
+    if(window._cfStarted) return;
+    window._cfStarted = true;
+  };
+
+  document.getElementById('cf-cloud-close').onclick = function(e){
+    e.stopPropagation();
+    cloud.style.display = 'none';
+  };
+
+  var observer = new MutationObserver(function(){
+    var chatEl = document.getElementById('cf-chat');
+    if(chatEl && chatEl.style.display === 'none'){
+      wrap.classList.remove('chat-open');
+    }
+  });
+  var chatEl = document.getElementById('cf-chat');
+  if(chatEl) observer.observe(chatEl, {attributes:true, attributeFilter:['style']});
+
+})();
+</script>
+
+</body>
+
+</html>
